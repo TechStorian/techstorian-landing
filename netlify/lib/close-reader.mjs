@@ -15,6 +15,7 @@ const ARCHES = new Set(['arm64', 'x86_64'])
 const DOWNLOADS = {
   macos: (version, arch) => ({ name: `Close-Reader-${version}-macOS-${arch}.dmg`, computer: `this Mac (${arch})` }),
   windows: (version, arch) => ({ name: `Close-Reader-${version}-Windows-${arch}-setup.exe`, computer: `Windows (${arch})` }),
+  linux: (version, arch) => ({ name: `Close-Reader-${version}-Linux-${arch}.AppImage`, computer: `Linux (${arch})` }),
 }
 
 // ---------------------------------------------------------------- Buy Me a Coffee webhook
@@ -103,10 +104,10 @@ export async function handleWebhook(req, deps) {
 // ---------------------------------------------------------------- update download
 
 /**
- * The app asks here for an update:  GET ?version=0.2.0&arch=arm64  (Windows adds &os=windows)
- * with "Authorization: Bearer <license key>". A valid key gets a short-lived link to the .dmg,
- * or on Windows the setup .exe, which is an asset of the GitHub release v<version> (or
- * <version>) in the private app repository.
+ * The app asks here for an update:  GET ?version=0.2.0&arch=arm64  (Windows and Linux add
+ * &os=windows / &os=linux) with "Authorization: Bearer <license key>". A valid key gets a
+ * short-lived link to the .dmg, the Windows setup .exe or the Linux .AppImage, which is an
+ * asset of the GitHub release v<version> (or <version>) in the private app repository.
  *
  * deps: { publicKey, store, revokedOrders, githubToken, githubRepo, fetch }
  */
