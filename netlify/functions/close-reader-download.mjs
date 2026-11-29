@@ -1,4 +1,4 @@
-// GET /api/close-reader/download?version=…&arch=… — the app fetches updates here.
+// GET /api/close-reader/download?version=…&arch=…[&os=windows] — the app fetches updates here.
 // Environment (Netlify ▸ Site configuration ▸ Environment variables):
 //   CLOSE_READER_LICENSE_PRIVATE_KEY   the same key the webhook signs with
 //   CLOSE_READER_GITHUB_TOKEN          fine-grained token: Contents read-only on the app repo

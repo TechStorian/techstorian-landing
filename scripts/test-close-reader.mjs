@@ -105,10 +105,16 @@ function githubFake() {
   const fetch = async (url, init) => {
     calls.push({ url, init })
     if (url.endsWith('/releases/tags/v0.2.0') || url.endsWith('/releases/tags/0.3.0')) {
-      return Response.json({ assets: [{ id: 77, name: 'Close-Reader-0.2.0-macOS-arm64.dmg', size: 123 }] })
+      return Response.json({ assets: [
+        { id: 77, name: 'Close-Reader-0.2.0-macOS-arm64.dmg', size: 123 },
+        { id: 78, name: 'Close-Reader-0.2.0-Windows-x86_64-setup.exe', size: 456 },
+      ] })
     }
     if (url.endsWith('/releases/assets/77')) {
       return new Response(null, { status: 302, headers: { location: 'https://objects.example/signed?x=1' } })
+    }
+    if (url.endsWith('/releases/assets/78')) {
+      return new Response(null, { status: 302, headers: { location: 'https://objects.example/signed?x=2' } })
     }
     return new Response('{}', { status: 404 })
   }
@@ -129,6 +135,22 @@ test('download: valid key gets the signed link', async () => {
   assert.deepEqual(await res.json(), { url: 'https://objects.example/signed?x=1', name: 'Close-Reader-0.2.0-macOS-arm64.dmg', size: 123 })
   assert.equal(gh.calls[0].init.headers.authorization, 'Bearer t')
   assert.equal(gh.calls[1].init.headers.accept, 'application/octet-stream')
+})
+
+test('download: Windows gets the setup program', async () => {
+  const { store } = setup()
+  const gh = githubFake()
+  const deps = { publicKey: privateKey, store, githubToken: 't', githubRepo: 'o/r', fetch: gh.fetch }
+  const key = createLicense(privateKey, { email: 'a@b.org', order: 4242 })
+  const res = await handleDownload(downloadRequest(key, 'version=0.2.0&os=windows&arch=x86_64'), deps)
+  assert.equal(res.status, 200)
+  assert.deepEqual(await res.json(), { url: 'https://objects.example/signed?x=2', name: 'Close-Reader-0.2.0-Windows-x86_64-setup.exe', size: 456 })
+  // an explicit os=macos is the same as none
+  const mac = await handleDownload(downloadRequest(key, 'version=0.2.0&os=macos&arch=arm64'), deps)
+  assert.equal((await mac.json()).name, 'Close-Reader-0.2.0-macOS-arm64.dmg')
+  const arm = await handleDownload(downloadRequest(key, 'version=0.2.0&os=windows&arch=arm64'), deps)
+  assert.equal(arm.status, 404)
+  assert.match((await arm.json()).error, /for Windows \(arm64\)/)
 })
 
 test('download: a release tagged without the v is found too', async () => {
@@ -152,6 +174,8 @@ test('download: refused for missing, forged, refunded or blocked keys and bad in
   assert.equal((await handleDownload(downloadRequest(key.slice(0, -4) + 'AAAA'), deps)).status, 401)
   assert.equal((await handleDownload(downloadRequest(key, 'version=../x&arch=arm64'), deps)).status, 400)
   assert.equal((await handleDownload(downloadRequest(key, 'version=0.2.0&arch=ppc'), deps)).status, 400)
+  assert.equal((await handleDownload(downloadRequest(key, 'version=0.2.0&os=linux&arch=x86_64'), deps)).status, 400)
+  assert.equal((await handleDownload(downloadRequest(key, 'version=0.2.0&os=toString&arch=x86_64'), deps)).status, 400)
   assert.equal((await handleDownload(downloadRequest(key, 'version=0.4.0&arch=arm64'), deps)).status, 404)
   assert.equal((await handleDownload(downloadRequest(key, 'version=0.2.0&arch=x86_64'), deps)).status, 404)
   assert.equal((await handleDownload(downloadRequest(key), { ...deps, revokedOrders: ['4242'] })).status, 403)
