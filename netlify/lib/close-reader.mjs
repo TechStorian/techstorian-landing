@@ -11,6 +11,11 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 })
 
 const ARCHES = new Set(['arm64', 'x86_64'])
+// the release files, named as close-reader's packaging/ writes them
+const DOWNLOADS = {
+  macos: (version, arch) => ({ name: `Close-Reader-${version}-macOS-${arch}.dmg`, computer: `this Mac (${arch})` }),
+  windows: (version, arch) => ({ name: `Close-Reader-${version}-Windows-${arch}-setup.exe`, computer: `Windows (${arch})` }),
+}
 
 // ---------------------------------------------------------------- Buy Me a Coffee webhook
 
@@ -98,9 +103,10 @@ export async function handleWebhook(req, deps) {
 // ---------------------------------------------------------------- update download
 
 /**
- * The app asks here for an update:  GET ?version=0.2.0&arch=arm64  with
- * "Authorization: Bearer <license key>". A valid key gets a short-lived link to the .dmg,
- * which is an asset of the GitHub release v<version> (or <version>) in the private app repository.
+ * The app asks here for an update:  GET ?version=0.2.0&arch=arm64  (Windows adds &os=windows)
+ * with "Authorization: Bearer <license key>". A valid key gets a short-lived link to the .dmg,
+ * or on Windows the setup .exe, which is an asset of the GitHub release v<version> (or
+ * <version>) in the private app repository.
  *
  * deps: { publicKey, store, revokedOrders, githubToken, githubRepo, fetch }
  */
@@ -116,10 +122,11 @@ export async function handleDownload(req, deps) {
   const params = new URL(req.url).searchParams
   const version = params.get('version') || ''
   const arch = params.get('arch') || ''
-  if (!/^\d+(\.\d+){0,3}$/.test(version) || !ARCHES.has(arch)) {
+  const os = params.get('os') || 'macos'              // apps before 0.3 send no os
+  if (!/^\d+(\.\d+){0,3}$/.test(version) || !ARCHES.has(arch) || !Object.hasOwn(DOWNLOADS, os)) {
     return json(400, { error: 'Unknown version or architecture.' })
   }
-  const name = `Close-Reader-${version}-macOS-${arch}.dmg`
+  const { name, computer } = DOWNLOADS[os](version, arch)
 
   const github = (path, accept = 'application/vnd.github+json') => fetch(
     `https://api.github.com/repos/${githubRepo}${path}`, {
@@ -138,7 +145,7 @@ export async function handleDownload(req, deps) {
   if (release.status === 404) return json(404, { error: `Version ${version} is not available for download.` })
   if (!release.ok) return json(502, { error: `The download server could not be reached (${release.status}).` })
   const asset = ((await release.json()).assets || []).find((a) => a.name === name)
-  if (!asset) return json(404, { error: `There is no download of version ${version} for this Mac (${arch}).` })
+  if (!asset) return json(404, { error: `There is no download of version ${version} for ${computer}.` })
 
   // GitHub answers with a redirect to a signed link that works for a few minutes
   const file = await github(`/releases/assets/${asset.id}`, 'application/octet-stream')
