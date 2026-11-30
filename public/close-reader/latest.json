@@ -1,8 +1,13 @@
 {
-  "version": "0.2.1",
-  "date": "2026-11-27",
+  "version": "0.3.0",
+  "date": "2026-11-30",
   "notes": [
-    "Small styling changes"
+    "Sources from Zotero, and sending notes back to Zotero",
+    "Import sources from BibTeX, RIS and CSL JSON files",
+    "Automatic project backups that you can restore",
+    "Undo and redo for deletions, tag changes and imports",
+    "Faster search and filtering",
+    "Fixed: typing in the note form could be lost when editing the same note in the table"
   ],
   "page": "https://techstorian.com/close-reader/",
   "minimum_macos": "14.4"
