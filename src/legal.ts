@@ -1,7 +1,8 @@
-// The privacy policy (/privacy/) and refund policy (/refunds/), rendered by LegalPage.vue.
+// The terms and conditions (/terms/), privacy policy (/privacy/) and refund policy
+// (/refunds/), rendered by LegalPage.vue.
 //
 // Keep these true to what the code does. If something below changes, change the text too:
-//   - a new payment provider (both policies name Buy Me a Coffee)
+//   - the payment provider: flip `checkout` below the day the Paddle checkout goes live
 //   - new data in the order record (netlify/lib/close-reader.mjs, handleWebhook)
 //   - new network requests in the app (close-reader: close_reader/updates.py, ui/updates.py)
 //   - a new host, email provider or analytics on the site
@@ -22,7 +23,7 @@ export interface LegalDoc {
   sections: LegalSection[]
 }
 
-// Who sells Close Reader. Filled-in optional fields are shown on both pages; add the CVR
+// Who sells Close Reader. Filled-in optional fields are shown on every page; add the CVR
 // number and postal address once the business is registered.
 export const seller = {
   name: 'techstorian',
@@ -32,6 +33,12 @@ export const seller = {
   cvr: '',
   email: 'info@techstorian.com',
 }
+
+// Who takes the payment. All three documents word the purchase, the payment data and refunds
+// for this provider. Paddle is the merchant of record: it sells Close Reader to the buyer as
+// a reseller, so it is responsible for the payment, invoice, sales tax and refund.
+const checkout = 'buymeacoffee' as 'buymeacoffee' | 'paddle'
+const paddle = checkout === 'paddle'
 
 export const privacyPolicy: LegalDoc = {
   title: 'Privacy policy',
@@ -61,10 +68,15 @@ export const privacyPolicy: LegalDoc = {
     },
     {
       heading: 'Buying Close Reader',
-      paragraphs: [
-        'Payment is handled by Buy Me a Coffee and its payment providers, such as Stripe and PayPal. They process your payment details under their own privacy policies; we never see your card or bank details.',
-        'After a purchase, Buy Me a Coffee sends us your name, your email address, the order number and what you bought. We use this to:',
-      ],
+      paragraphs: paddle
+        ? [
+            'Close Reader is sold through Paddle (Paddle.com), our reseller and merchant of record. Paddle takes your payment, issues your invoice and handles sales tax, and processes your payment details and address under its own privacy policy. We never see your card or bank details.',
+            'After a purchase, Paddle tells us your email address, your name if you gave it, the order number and what you bought. We use this to:',
+          ]
+        : [
+            'Payment is handled by Buy Me a Coffee and its payment providers, such as Stripe and PayPal. They process your payment details under their own privacy policies; we never see your card or bank details.',
+            'After a purchase, Buy Me a Coffee sends us your name, your email address, the order number and what you bought. We use this to:',
+          ],
       list: [
         'create your license key, which contains your email address and order number in signed form',
         'email the key to you (sent through Proton Mail)',
@@ -98,7 +110,9 @@ export const privacyPolicy: LegalDoc = {
         'Netlify, Inc. (USA): hosting the website, the download server and order records',
         'Proton AG (Switzerland): email, including license emails',
         'GitHub, Inc. (USA): delivering update files',
-        'Buy Me a Coffee and its payment providers: taking payments. They are responsible for the payment data they process.',
+        paddle
+          ? 'Paddle (Paddle.com): selling Close Reader, taking payments, invoices and sales tax. Paddle is responsible for the payment data it processes.'
+          : 'Buy Me a Coffee and its payment providers: taking payments. They are responsible for the payment data they process.',
       ],
     },
     {
@@ -150,12 +164,17 @@ export const refundPolicy: LegalDoc = {
       heading: 'How to ask',
       paragraphs: [
         'Email info@techstorian.com from the address you bought with, or tell us that address. The order number from your receipt or license email helps, but isn’t required. We usually answer within two working days.',
+        ...(paddle
+          ? ['You can also ask Paddle, our reseller, directly: use the link in the receipt Paddle emailed you, or go to paddle.net.']
+          : []),
       ],
     },
     {
       heading: 'How the money comes back',
       paragraphs: [
-        'We refund the full price through Buy Me a Coffee, to the card or account you paid with. Depending on your bank or card provider, it usually shows up within 5 to 10 working days.',
+        paddle
+          ? 'The full price, including any VAT or sales tax, is refunded by Paddle to the card or account you paid with. Depending on your bank or card provider, it usually shows up within 5 to 10 working days.'
+          : 'We refund the full price through Buy Me a Coffee, to the card or account you paid with. Depending on your bank or card provider, it usually shows up within 5 to 10 working days.',
       ],
     },
     {
@@ -182,6 +201,108 @@ export const refundPolicy: LegalDoc = {
       paragraphs: [
         'This policy adds to your rights under EU and Danish consumer law and doesn’t limit them. As an EU consumer you have 14 days to withdraw from an online purchase. The refund above gives you at least that, and we don’t ask you to give it up when you download Close Reader.',
       ],
+    },
+  ],
+}
+
+export const termsAndConditions: LegalDoc = {
+  title: 'Terms and conditions',
+  eyebrow: 'Legal · Terms',
+  updated: '30 November 2026',
+  intro:
+    'The terms for buying and using Close Reader. They are written to be read: what you get when you buy it, what you can do with it, and what happens if something goes wrong.',
+  sections: [
+    {
+      heading: 'Who we are',
+      paragraphs: [
+        'Close Reader is made and sold by Victor Harbo Johnston, trading as techstorian, Aarhus, Denmark (“we”, “us”). You can reach us at info@techstorian.com. These terms apply to every purchase and every use of Close Reader. Our privacy policy and refund policy are part of them.',
+      ],
+    },
+    {
+      heading: 'Buying Close Reader',
+      paragraphs: paddle
+        ? [
+            'Our order process is conducted by our online reseller Paddle.com. Paddle.com is the merchant of record for all our orders: it sells Close Reader to you, takes your payment, issues your invoice and handles VAT and sales tax. Paddle’s buyer terms apply to the payment. Questions about Close Reader itself go to us.',
+            'The price is shown on our website. VAT or sales tax for your country is calculated and shown at checkout before you pay.',
+            'Your license key is emailed to you straight after payment. The contract is made when the purchase is confirmed.',
+          ]
+        : [
+            'You pay through Buy Me a Coffee, which takes the payment for us. The price is shown on our website and at checkout before you pay.',
+            'The download and your license key are emailed to you straight after payment. The contract is made when the purchase is confirmed.',
+          ],
+    },
+    {
+      heading: 'Your license',
+      paragraphs: [
+        'When you buy Close Reader, you get a personal license to install and use it for as long as you like, for your own work, including paid and academic work. You may install it on all the computers you use yourself.',
+        'One license is for one person. If several people will use Close Reader, for example in a research group, buy one license for each of them, or write to us about a group license.',
+        'Close Reader is licensed to you, not sold: we keep the copyright in the software.',
+      ],
+    },
+    {
+      heading: 'Updates',
+      paragraphs: [
+        'Your license key gives you every update of Close Reader we release, at no extra cost. Close Reader offers to download them for you.',
+        'If we ever stop developing Close Reader, you keep the right to use the versions you have. Close Reader doesn’t need our servers to run, so it keeps working.',
+        'We aim to keep Close Reader working on new versions of the operating systems it supports, but we can’t promise it for every future system. The current system requirements are on our website. This doesn’t affect your legal right to the updates needed to keep Close Reader working as described.',
+      ],
+    },
+    {
+      heading: 'What you may not do',
+      list: [
+        'share or publish your license key, or let people outside your license use it',
+        'sell, rent out, lend or give away copies of Close Reader',
+        'remove or change the copyright or license notices in it',
+        'decompile or reverse engineer it, except where the law or the license of an included open-source component allows it',
+      ],
+    },
+    {
+      heading: 'When the license ends',
+      paragraphs: [
+        'Your license ends if your purchase is refunded. If you seriously break these terms, for example by publishing your key, we may withdraw the key. Either way, please delete Close Reader from your computer. Your project files stay yours.',
+      ],
+    },
+    {
+      heading: 'Open-source components',
+      paragraphs: [
+        'Close Reader includes open-source software, such as Qt for Python (PySide6, under the GNU LGPL) and the Newsreader and IBM Plex Mono fonts (under the SIL Open Font License). Each is covered by its own license. Nothing in these terms limits the rights those licenses give you.',
+      ],
+    },
+    {
+      heading: 'Your notes',
+      paragraphs: [
+        'Your notes, sources and projects are yours. They are stored on your computer, in files you control, and we have no access to them. You can export them to CSV or Markdown at any time.',
+        'Close Reader keeps backups of your projects, but please also keep your own backups of work that matters to you, as you would for any file.',
+      ],
+    },
+    {
+      heading: 'Refunds',
+      paragraphs: [
+        'Refunds are covered by our refund policy.',
+      ],
+      links: [{ label: 'Refund policy', href: '/refunds/' }],
+    },
+    {
+      heading: 'If something goes wrong',
+      paragraphs: [
+        'If you buy as a consumer, you have the rights EU and Danish consumer law give you. If Close Reader doesn’t work as described, we will fix it. If we can’t within a reasonable time, you are entitled to a price reduction or a refund.',
+        'We are not liable for losses we could not reasonably have foreseen when you bought Close Reader. If you buy for a business or institution, our total liability is limited to the price you paid, and we are not liable for indirect losses such as lost profits.',
+        'Nothing in these terms limits liability that can’t be limited by law, including for intent or gross negligence, for death or personal injury, or under product liability law.',
+      ],
+    },
+    {
+      heading: 'Changes to these terms',
+      paragraphs: [
+        'We may update these terms for future purchases. The terms that applied when you bought Close Reader keep applying to that purchase, unless a change is only in your favour.',
+      ],
+    },
+    {
+      heading: 'Law and disputes',
+      paragraphs: [
+        'These terms are governed by Danish law. If you are a consumer, you also keep the protection of the mandatory consumer law of the country you live in.',
+        'If you are unhappy, please write to us first; we would rather put it right. Consumers can also complain to the Danish Complaint Resolution Centre (Nævnenes Hus), Toldboden 2, 8800 Viborg, Denmark. Consumers in other EU countries can get free help from the European Consumer Centre in their country.',
+      ],
+      links: [{ label: 'naevneneshus.dk', href: 'https://naevneneshus.dk/' }],
     },
   ],
 }

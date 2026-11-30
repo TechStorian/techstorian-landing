@@ -14,6 +14,7 @@ const sellerLines = [
 ].filter(Boolean)
 
 const others = [
+  { href: links.terms, label: 'Terms and conditions' },
   { href: links.privacy, label: 'Privacy policy' },
   { href: links.refunds, label: 'Refund policy' },
   { href: links.closeReader, label: 'Close Reader' },

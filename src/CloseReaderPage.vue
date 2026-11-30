@@ -91,6 +91,7 @@ const buyHref = closeReader.buyUrl
         </div>
         <p class="refund-note">
           Not right for you? Full refund within 14 days, no questions asked.
+          <a class="text-link" :href="links.terms">Terms</a> ·
           <a class="text-link" :href="links.refunds">Refund policy</a> ·
           <a class="text-link" :href="links.privacy">Privacy</a>
         </p>
