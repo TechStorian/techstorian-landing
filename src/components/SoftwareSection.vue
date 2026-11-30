@@ -10,6 +10,7 @@ import {
   openSource,
   type RefStatus,
 } from '../content'
+import { buy, buyHref } from '../paddle'
 
 const crNote = closeReaderDemo.current
 
@@ -96,7 +97,7 @@ const statusLabel: Record<RefStatus, string> = {
             </li>
           </ul>
           <div class="actions">
-            <a class="btn btn-primary" :href="closeReader.buyUrl">
+            <a class="btn btn-primary" :href="buyHref" @click="buy">
               Buy Close Reader · {{ closeReader.price }} <span class="arrow">→</span>
             </a>
             <a class="btn btn-ghost" :href="links.closeReader">Read about it</a>

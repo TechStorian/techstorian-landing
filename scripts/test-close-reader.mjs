@@ -5,7 +5,9 @@ import { test } from 'node:test'
 
 import nodemailer from 'nodemailer'
 
-import { handleDownload, handleWebhook, smtpSender } from '../netlify/lib/close-reader.mjs'
+import {
+  downloadLink, handleDownload, handlePaddleWebhook, handleWebhook, smtpSender, verifyPaddleSignature,
+} from '../netlify/lib/close-reader.mjs'
 import { createLicense, generateKeyPair, loadPrivateKey, readLicense } from '../netlify/lib/license.mjs'
 
 const pair = generateKeyPair()
@@ -18,6 +20,7 @@ function memoryStore() {
     data,
     async get(k, opts) { return data.has(k) ? (opts?.type === 'json' ? data.get(k) : JSON.stringify(data.get(k))) : null },
     async setJSON(k, v) { data.set(k, structuredClone(v)) },
+    async delete(k) { data.delete(k) },
   }
 }
 
@@ -96,6 +99,144 @@ test('email failure answers 500 so Buy Me a Coffee retries, and the retry sends'
   failNext(false)
   assert.equal((await handleWebhook(webhookRequest(purchase({ attempt: 2 })), deps)).status, 200)
   assert.equal(sent.length, 1)
+})
+
+// ------------------------------------------------------------------ Paddle webhook
+
+const PADDLE_SECRET = 'pdl_ntfset_test'
+const PRODUCT = 'pro_closereader'
+const NOW = 1_764_500_000_000
+
+function paddleRequest(event, { secret = PADDLE_SECRET, ts = NOW / 1000, header } = {}) {
+  const body = JSON.stringify(event)
+  const h1 = crypto.createHmac('sha256', secret).update(`${ts}:${body}`).digest('hex')
+  return new Request('https://techstorian.com/api/close-reader/paddle-webhook', {
+    method: 'POST', body,
+    headers: { 'paddle-signature': header ?? `ts=${ts};h1=${h1}`, 'content-type': 'application/json' },
+  })
+}
+
+const completed = (over = {}) => ({
+  event_id: 'evt_1', event_type: 'transaction.completed', occurred_at: '2026-11-30T10:00:00Z',
+  data: {
+    id: 'txn_01abc', status: 'completed', customer_id: 'ctm_01jane',
+    items: [{ quantity: 1, price: { id: 'pri_eur', product_id: PRODUCT } }],
+    ...over,
+  },
+})
+
+const adjustment = (over = {}) => ({
+  event_id: 'evt_2', event_type: 'adjustment.updated',
+  data: { id: 'adj_1', action: 'refund', type: 'full', status: 'approved', transaction_id: 'txn_01abc', ...over },
+})
+
+function paddleSetup({ customer = { id: 'ctm_01jane', email: 'Jane.Doe@Example.org', name: 'Jane' }, apiStatus = 200 } = {}) {
+  const base = setup()
+  const lookups = []
+  const fetch = async (url, init) => {
+    lookups.push({ url, init })
+    return apiStatus === 200 ? Response.json({ data: customer }) : new Response('{}', { status: apiStatus })
+  }
+  const deps = {
+    ...base.deps, secret: PADDLE_SECRET, productId: PRODUCT, apiKey: 'pdl_sdbx_apikey_x',
+    apiBase: 'https://sandbox-api.paddle.com', fetch, now: () => NOW,
+  }
+  return { ...base, deps, lookups }
+}
+
+test('paddle signature: checked against the timestamped body, with rotation and expiry', () => {
+  const body = '{"a":1}'
+  const ts = NOW / 1000
+  const h1 = crypto.createHmac('sha256', PADDLE_SECRET).update(`${ts}:${body}`).digest('hex')
+  assert.ok(verifyPaddleSignature(`ts=${ts};h1=${h1}`, body, PADDLE_SECRET, NOW))
+  assert.ok(verifyPaddleSignature(`ts=${ts};h1=${'0'.repeat(64)};h1=${h1}`, body, PADDLE_SECRET, NOW))
+  assert.ok(!verifyPaddleSignature(`ts=${ts};h1=${h1}`, '{"a":2}', PADDLE_SECRET, NOW))
+  assert.ok(!verifyPaddleSignature(`ts=${ts + 1};h1=${h1}`, body, PADDLE_SECRET, NOW))
+  assert.ok(!verifyPaddleSignature(`ts=${ts};h1=${h1}`, body, PADDLE_SECRET, NOW + 10 * 60 * 1000))
+  assert.ok(!verifyPaddleSignature(`h1=${h1}`, body, PADDLE_SECRET, NOW))
+  assert.ok(!verifyPaddleSignature('', body, PADDLE_SECRET, NOW))
+})
+
+test('paddle purchase: looks up the buyer, emails one key, retries do not resend', async () => {
+  const { store, sent, deps, lookups } = paddleSetup()
+  const res = await handlePaddleWebhook(paddleRequest(completed()), deps)
+  assert.equal(res.status, 200)
+  assert.equal(lookups[0].url, 'https://sandbox-api.paddle.com/customers/ctm_01jane')
+  assert.equal(lookups[0].init.headers.authorization, 'Bearer pdl_sdbx_apikey_x')
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].to, 'jane.doe@example.org')
+  assert.deepEqual(readLicense(privateKey, sent[0].key), { email: 'jane.doe@example.org', order: 'txn_01abc' })
+  const record = store.data.get('orders/txn_01abc')
+  assert.equal(record.emailed, true)
+  assert.equal(record.source, 'paddle')
+  assert.equal(record.name, 'Jane')
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed()), deps)).status, 200)
+  assert.equal(sent.length, 1)
+  assert.equal(lookups.length, 1)
+})
+
+test('paddle: bad or stale signature, other products and other events are not acted on', async () => {
+  const { sent, store, deps, lookups } = paddleSetup()
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed(), { secret: 'wrong' }), deps)).status, 401)
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed(), { ts: NOW / 1000 - 3600 }), deps)).status, 401)
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed(), { header: '' }), deps)).status, 401)
+  const other = completed({ items: [{ quantity: 1, price: { id: 'pri_x', product_id: 'pro_other' } }] })
+  assert.deepEqual(await (await handlePaddleWebhook(paddleRequest(other), deps)).json(), { ignored: 'not a Close Reader purchase' })
+  const created = { event_type: 'transaction.created', data: completed().data }
+  assert.equal((await handlePaddleWebhook(paddleRequest(created), deps)).status, 200)
+  assert.equal((await handlePaddleWebhook(new Request('https://x/', { method: 'GET' }), deps)).status, 405)
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed()), { ...deps, secret: '' })).status, 500)
+  assert.equal(sent.length, 0)
+  assert.equal(store.data.size, 0)
+  assert.equal(lookups.length, 0)
+})
+
+test('paddle: a failed customer lookup or email answers 500 so Paddle retries', async () => {
+  const down = paddleSetup({ apiStatus: 503 })
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed()), down.deps)).status, 500)
+  assert.equal(down.sent.length, 0)
+
+  const { sent, deps, failNext } = paddleSetup()
+  failNext(true)
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed()), deps)).status, 500)
+  failNext(false)
+  assert.equal((await handlePaddleWebhook(paddleRequest(completed()), deps)).status, 200)
+  assert.equal(sent.length, 1)
+
+  const odd = paddleSetup()
+  const res = await handlePaddleWebhook(paddleRequest(completed({ customer_id: '../admin' })), odd.deps)
+  assert.equal(res.status, 500)
+  assert.equal(odd.lookups.length, 0)
+})
+
+test('paddle: full refunds and chargebacks withdraw the key, a reversed chargeback restores it', async () => {
+  const { store, deps } = paddleSetup()
+  const gh = githubFake()
+  const download = { publicKey: privateKey, store, githubToken: 't', githubRepo: 'o/r', fetch: gh.fetch }
+  await handlePaddleWebhook(paddleRequest(completed()), deps)
+  const key = store.data.get('orders/txn_01abc').key
+  const status = async () => (await handleDownload(downloadRequest(key), download)).status
+
+  // pending, rejected and partial refunds change nothing
+  for (const over of [{ status: 'pending_approval' }, { status: 'rejected' }, { type: 'partial' }, { action: 'credit' }]) {
+    await handlePaddleWebhook(paddleRequest(adjustment(over)), deps)
+  }
+  assert.equal(await status(), 200)
+
+  await handlePaddleWebhook(paddleRequest(adjustment()), deps)
+  assert.equal(await status(), 403)
+  assert.equal(store.data.get('revoked/txn_01abc').reason, 'refund')
+
+  await store.delete('revoked/txn_01abc')
+  await handlePaddleWebhook(paddleRequest(adjustment({ action: 'chargeback' })), deps)
+  assert.equal(await status(), 403)
+  await handlePaddleWebhook(paddleRequest(adjustment({ action: 'chargeback_reverse' })), deps)
+  assert.equal(await status(), 200)
+
+  // adjustments to orders without a Close Reader key are ignored
+  const res = await handlePaddleWebhook(paddleRequest(adjustment({ transaction_id: 'txn_other' })), deps)
+  assert.deepEqual(await res.json(), { ignored: 'not a Close Reader order' })
+  assert.ok(!store.data.has('revoked/txn_other'))
 })
 
 // ------------------------------------------------------------------ download
@@ -215,6 +356,8 @@ test('license email: sent from the Proton address, with the key in both parts', 
   assert.deepEqual(m.replyTo, [{ address: 'info@techstorian.com', name: '' }])
   assert.equal(m.subject, 'Your Close Reader license key')
   assert.ok(m.text.includes(key) && m.html.includes(key))
+  assert.ok(m.text.includes(downloadLink(key)) && m.html.includes(downloadLink(key)))
+  assert.ok(downloadLink(key).startsWith('https://techstorian.com/close-reader/download/#key=CR1.'))
   assert.equal(m.headers['X-Close-Reader-Order'], '4242')
   assert.throws(() => smtpSender({ user: '', token: '' }), /SMTP_USER/)
 })

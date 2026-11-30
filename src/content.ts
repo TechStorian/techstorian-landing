@@ -141,7 +141,8 @@ export const founder = {
 export const closeReader = {
   version: '0.1',
   platform: 'macOS 14.4 or newer',
-  // Buy Me a Coffee shop item; it delivers the .dmg after payment.
+  // Buy Me a Coffee shop item; it delivers the .dmg after payment. Used until the Paddle
+  // checkout is configured (src/paddle.ts).
   buyUrl: 'https://buymeacoffee.com/techstorian/e/603121',
   price: '$19 USD',
   // The terms of sale, shown on the subpage. Keep in step with the license email

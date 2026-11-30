@@ -2,11 +2,14 @@
 // (/refunds/), rendered by LegalPage.vue.
 //
 // Keep these true to what the code does. If something below changes, change the text too:
-//   - the payment provider: flip `checkout` below the day the Paddle checkout goes live
+//   - the payment provider: Paddle or Buy Me a Coffee, set by the Paddle checkout's
+//     environment variables (src/paddle.ts)
 //   - new data in the order record (netlify/lib/close-reader.mjs, handleWebhook)
 //   - new network requests in the app (close-reader: close_reader/updates.py, ui/updates.py)
 //   - a new host, email provider or analytics on the site
 // and bump `updated`.
+
+import { paddleEnabled } from './paddle'
 
 export interface LegalSection {
   heading: string
@@ -35,10 +38,10 @@ export const seller = {
 }
 
 // Who takes the payment. All three documents word the purchase, the payment data and refunds
-// for this provider. Paddle is the merchant of record: it sells Close Reader to the buyer as
-// a reseller, so it is responsible for the payment, invoice, sales tax and refund.
-const checkout = 'buymeacoffee' as 'buymeacoffee' | 'paddle'
-const paddle = checkout === 'paddle'
+// for it. Paddle is the merchant of record: it sells Close Reader to the buyer as a reseller,
+// so it is responsible for the payment, invoice, sales tax and refund. It takes over as soon
+// as the Paddle checkout is configured, so the pages and the Buy buttons always agree.
+const paddle = paddleEnabled
 
 export const privacyPolicy: LegalDoc = {
   title: 'Privacy policy',
@@ -70,7 +73,7 @@ export const privacyPolicy: LegalDoc = {
       heading: 'Buying Close Reader',
       paragraphs: paddle
         ? [
-            'Close Reader is sold through Paddle (Paddle.com), our reseller and merchant of record. Paddle takes your payment, issues your invoice and handles sales tax, and processes your payment details and address under its own privacy policy. We never see your card or bank details.',
+            'Close Reader is sold through Paddle (Paddle.com), our reseller and merchant of record. Paddle takes your payment, issues your invoice and handles sales tax, and processes your payment details and address under its own privacy policy. We never see your card or bank details. Paddle’s checkout is only loaded from Paddle’s servers when you click Buy.',
             'After a purchase, Paddle tells us your email address, your name if you gave it, the order number and what you bought. We use this to:',
           ]
         : [
@@ -79,7 +82,7 @@ export const privacyPolicy: LegalDoc = {
           ],
       list: [
         'create your license key, which contains your email address and order number in signed form',
-        'email the key to you (sent through Proton Mail)',
+        'email the key to you (sent through Proton Mail), with a link to download Close Reader. The download page sends the key to our download server, just as Close Reader does for updates (see below)',
         'keep a record of the order, so we can send the key again if you lose it, check the key when you download an update, and withdraw it if you are refunded',
         'keep the accounting records Danish law requires',
       ],
@@ -224,7 +227,7 @@ export const termsAndConditions: LegalDoc = {
         ? [
             'Our order process is conducted by our online reseller Paddle.com. Paddle.com is the merchant of record for all our orders: it sells Close Reader to you, takes your payment, issues your invoice and handles VAT and sales tax. Paddle’s buyer terms apply to the payment. Questions about Close Reader itself go to us.',
             'The price is shown on our website. VAT or sales tax for your country is calculated and shown at checkout before you pay.',
-            'Your license key is emailed to you straight after payment. The contract is made when the purchase is confirmed.',
+            'Your license key and a link to download Close Reader are emailed to you straight after payment. The contract is made when the purchase is confirmed.',
           ]
         : [
             'You pay through Buy Me a Coffee, which takes the payment for us. The price is shown on our website and at checkout before you pay.',

@@ -4,10 +4,13 @@ import AppFooter from './components/AppFooter.vue'
 import CloseReaderWindow from './components/CloseReaderWindow.vue'
 import InstallWalkthrough from './components/InstallWalkthrough.vue'
 import icon from './assets/close-reader-icon.png'
+import { onMounted } from 'vue'
 import { closeReader, contact, links } from './content'
+import { buy, buyHref, openPaddleLink, paddleEnabled } from './paddle'
 
 const askHref = `mailto:${contact.email}?subject=${encodeURIComponent('Close Reader')}`
-const buyHref = closeReader.buyUrl
+
+onMounted(openPaddleLink)
 </script>
 
 <template>
@@ -28,7 +31,7 @@ const buyHref = closeReader.buyUrl
           it came from, so you can find it, sort it and cite it when it’s time to write.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" :href="buyHref">Buy Close Reader · {{ closeReader.price }} <span class="arrow">→</span></a>
+          <a class="btn btn-primary" :href="buyHref" @click="buy">Buy Close Reader · {{ closeReader.price }} <span class="arrow">→</span></a>
           <a class="btn btn-ghost" href="#idea">How it works</a>
         </div>
         <p class="label facts">
@@ -87,7 +90,7 @@ const buyHref = closeReader.buyUrl
         </ul>
 
         <div class="actions">
-          <a class="btn btn-primary" :href="buyHref">Buy Close Reader · {{ closeReader.price }} <span class="arrow">→</span></a>
+          <a class="btn btn-primary" :href="buyHref" @click="buy">Buy Close Reader · {{ closeReader.price }} <span class="arrow">→</span></a>
         </div>
         <p class="refund-note">
           Not right for you? Full refund within 14 days, no questions asked.
@@ -181,10 +184,17 @@ const buyHref = closeReader.buyUrl
         <p class="lede">
           Close Reader is in its first release, for {{ closeReader.platform }}. It opens with a demo
           project of archive notes on a cholera outbreak in an invented port town, so you can find
-          your way around before you start. Pay once through Buy Me a Coffee: the download is sent
-          to you straight after payment, and your license key covers every future update.
+          your way around before you start.
+          <template v-if="paddleEnabled">
+            Pay once: your license key and download link are emailed to you straight after
+            payment, and the key covers every future update.
+          </template>
+          <template v-else>
+            Pay once through Buy Me a Coffee: the download is sent to you straight after payment,
+            and your license key covers every future update.
+          </template>
         </p>
-        <a class="mail" :href="buyHref">Buy Close Reader · {{ closeReader.price }} →</a>
+        <a class="mail" :href="buyHref" @click="buy">Buy Close Reader · {{ closeReader.price }} →</a>
         <p class="questions">
           Questions, or something your research needs? Write to
           <a :href="askHref">{{ contact.email }}</a>.
