@@ -4,7 +4,7 @@ import AppFooter from './components/AppFooter.vue'
 import CloseReaderWindow from './components/CloseReaderWindow.vue'
 import InstallWalkthrough from './components/InstallWalkthrough.vue'
 import icon from './assets/close-reader-icon.png'
-import { closeReader, contact } from './content'
+import { closeReader, contact, links } from './content'
 
 const askHref = `mailto:${contact.email}?subject=${encodeURIComponent('Close Reader')}`
 const buyHref = closeReader.buyUrl
@@ -89,6 +89,11 @@ const buyHref = closeReader.buyUrl
         <div class="actions">
           <a class="btn btn-primary" :href="buyHref">Buy Close Reader · {{ closeReader.price }} <span class="arrow">→</span></a>
         </div>
+        <p class="refund-note">
+          Not right for you? Full refund within 14 days, no questions asked.
+          <a class="text-link" :href="links.refunds">Refund policy</a> ·
+          <a class="text-link" :href="links.privacy">Privacy</a>
+        </p>
       </div>
     </section>
 
@@ -274,6 +279,12 @@ h1 em {
 
 .shot {
   margin-top: clamp(48px, 7vw, 80px);
+}
+
+.refund-note {
+  margin-top: 18px;
+  font-size: 1rem;
+  color: var(--ink-faint);
 }
 
 /* Features */

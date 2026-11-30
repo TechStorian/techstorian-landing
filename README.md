@@ -25,6 +25,9 @@ plain folder that any static host can serve:
 
 - `/` — [`index.html`](index.html) → `src/App.vue`
 - `/close-reader/` — [`close-reader/index.html`](close-reader/index.html) → `src/CloseReaderPage.vue`
+- `/privacy/` and `/refunds/` — [`privacy/index.html`](privacy/index.html) and
+  [`refunds/index.html`](refunds/index.html) → `src/LegalPage.vue`. Their text is in
+  [`src/legal.ts`](src/legal.ts), which lists what to keep it in step with.
 
 The oxblood accent (`#5a2a22`) is shared with [exorCITE](https://refcheck.techstorian.com/).
 

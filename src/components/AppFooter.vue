@@ -18,6 +18,8 @@ const year = new Date().getFullYear()
         <a :href="links.substack">Substack</a>
         <a :href="links.github">GitHub</a>
         <a :href="links.linkedin">LinkedIn</a>
+        <a :href="links.privacy">Privacy</a>
+        <a :href="links.refunds">Refunds</a>
       </nav>
     </div>
   </footer>
