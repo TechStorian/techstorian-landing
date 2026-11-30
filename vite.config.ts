@@ -10,6 +10,8 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         closeReader: fileURLToPath(new URL('./close-reader/index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('./privacy/index.html', import.meta.url)),
+        refunds: fileURLToPath(new URL('./refunds/index.html', import.meta.url)),
       },
     },
   },

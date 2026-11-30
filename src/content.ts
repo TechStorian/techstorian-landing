@@ -9,6 +9,8 @@ export const contact = {
 export const links = {
   exorcite: 'https://refcheck.techstorian.com/',
   closeReader: '/close-reader/',
+  privacy: '/privacy/',
+  refunds: '/refunds/',
   substack: 'https://techstorian.substack.com/',
   founderSite: 'https://harbojohnston.dk',
   github: 'https://github.com/VictorHarbo',
