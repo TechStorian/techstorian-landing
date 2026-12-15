@@ -139,8 +139,11 @@ export const founder = {
 
 // Close Reader (subpage at /close-reader/). Drawn from the close-reader repository's README.
 export const closeReader = {
-  version: '0.1',
-  platform: 'macOS 14.4 or newer',
+  version: '0.3',
+  platform: 'macOS, Windows and Linux',
+  // Keep in step with the close-reader repository's packaging/ (what each build runs on).
+  requirements:
+    'macOS 14.4 or newer, 64-bit Windows 10 and 11, and x86-64 Linux (Ubuntu 22.04, Debian 12, Fedora 35 or newer)',
   // Buy Me a Coffee shop item; it delivers the .dmg after payment.
   buyUrl: 'https://buymeacoffee.com/techstorian/e/603121',
   price: '$19 USD',
@@ -204,10 +207,12 @@ export const closeReader = {
       body: 'A term within a tag type. A note can carry any number of tags of each type.',
     },
   ],
+  // As written on a Mac; the page adds that Windows and Linux use Ctrl.
   shortcuts: [
     { keys: '⌘N', body: 'New note with the same source and page as the current one' },
     { keys: '⌘D', body: 'New note copying source, page, all fields and tags' },
-    { keys: '⇧⌘N', body: 'Blank note' },
+    { keys: '⇧⌘B', body: 'Blank note' },
+    { keys: '⇧⌘N', body: 'New source' },
     { keys: '⌘T', body: 'Add tags to all selected notes' },
     { keys: '⌘F', body: 'Search' },
   ],

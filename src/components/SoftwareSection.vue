@@ -78,7 +78,7 @@ const statusLabel: Record<RefStatus, string> = {
 
       <article class="product">
         <div class="product-copy">
-          <p class="label kicker">Product · Early release for macOS</p>
+          <p class="label kicker">Product · Early release for {{ closeReader.platform }}</p>
           <h3 class="cr-name">
             <img class="cr-icon" :src="crIcon" alt="" width="48" height="48" />
             <span>Close <em>Reader</em></span>

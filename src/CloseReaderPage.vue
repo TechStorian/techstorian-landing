@@ -144,6 +144,10 @@ const buyHref = closeReader.buyUrl
                 <span>{{ s.body }}</span>
               </li>
             </ul>
+            <p class="keys-note">
+              On Windows and Linux, press <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>. <kbd>⇧</kbd> is
+              Shift.
+            </p>
           </div>
           <div class="block">
             <h3>In and out</h3>
@@ -179,9 +183,10 @@ const buyHref = closeReader.buyUrl
         <p class="label">Fol. 06 — Correspondence</p>
         <h2>Try it on your own <em>sources</em>.</h2>
         <p class="lede">
-          Close Reader is in its first release, for {{ closeReader.platform }}. It opens with a demo
-          project of archive notes on a cholera outbreak in an invented port town, so you can find
-          your way around before you start. Pay once through Buy Me a Coffee: the download is sent
+          Close Reader {{ closeReader.version }} is an early release. It runs on
+          {{ closeReader.requirements }}. It opens with a demo project of archive notes on a
+          cholera outbreak in an invented port town, so you can find your way around before you
+          start. Pay once through Buy Me a Coffee: the download is sent
           to you straight after payment, and your license key covers every future update.
         </p>
         <a class="mail" :href="buyHref">Buy Close Reader · {{ closeReader.price }} →</a>
@@ -423,6 +428,11 @@ kbd {
   font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--ink);
+}
+
+.keys-note {
+  margin-top: 14px;
+  color: var(--ink-soft);
 }
 
 .exchange li {
