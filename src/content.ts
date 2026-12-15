@@ -146,13 +146,14 @@ export const closeReader = {
     'macOS 14.4 or newer, 64-bit Windows 10 and 11, and x86-64 Linux (Ubuntu 22.04, Debian 12, Fedora 35 or newer)',
   // Buy Me a Coffee shop item; it delivers the .dmg after payment.
   buyUrl: 'https://buymeacoffee.com/techstorian/e/603121',
-  price: '$19 USD',
+  // The beta price; keep it the same as the Buy Me a Coffee item's.
+  price: '$7 USD',
   // The terms of sale, shown on the subpage. Keep in step with the license email
   // (netlify/lib/close-reader.mjs), which promises every future update.
   terms: [
     {
       title: 'Pay once, keep it',
-      body: 'One payment of $19. No subscription and no yearly renewal. The copy you buy is yours to keep and use for as long as you like.',
+      body: 'One payment of $7 during the beta, instead of the full price of $19. No subscription and no yearly renewal. The copy you buy is yours to keep and use for as long as you like.',
     },
     {
       title: 'Every update included',
