@@ -143,7 +143,7 @@ export const closeReader = {
   platform: 'macOS, Windows and Linux',
   // Keep in step with the close-reader repository's packaging/ (what each build runs on).
   requirements:
-    'macOS 14.4 or newer, 64-bit Windows 10 and 11, and x86-64 Linux (Ubuntu 22.04, Debian 12, Fedora 35 or newer)',
+    'macOS 14.4 or newer, 64-bit Windows 10 and 11, and Linux on x86-64 (Ubuntu 22.04, Debian 12, Fedora 35 or newer) or ARM64 (Ubuntu 24.04, Debian 13, Fedora 40 or newer)',
   // Buy Me a Coffee shop item; it delivers the .dmg after payment.
   buyUrl: 'https://buymeacoffee.com/techstorian/e/603121',
   // The beta price; keep it the same as the Buy Me a Coffee item's.
