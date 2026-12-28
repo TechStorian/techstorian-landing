@@ -1,11 +1,18 @@
 {
-  "version": "0.3.1",
-  "date": "2026-12-15",
+  "version": "0.4.0",
+  "date": "2026-12-28",
   "notes": [
-    "View ▸ Tag co-occurrence shows which tags are used together, as a heatmap; click a square to show those notes.",
-    "Close Reader for Linux computers with a 64-bit ARM processor (Ubuntu 24.04, Debian 13, Fedora 40 or newer).",
-    "A tag that no note uses any more disappears from the sidebar right away.",
-    "On macOS, dialogs and other secondary windows have a title bar in the app's paper colour instead of the system grey."
+    "Sources ▸ Manage sources… lists all sources, also those without notes: find, edit, merge and delete them, several at a time.",
+    "Choose Primary or Secondary at the top of the sidebar to show only the notes from that kind of source.",
+    "Scroll sideways in a tag or metadata field when its text is too long to fit, with the trackpad, Shift and the mouse wheel, or the bar that shows while you are in the field.",
+    "From the next update on, Close Reader for Mac installs updates itself: choose Install and restart instead of dragging the new app into Applications.",
+    "From the next update on, Close Reader for Windows installs updates without the setup pages and starts again by itself.",
+    "The note form's source list has a find field: type part of a name, title, author or year to pick a source.",
+    "The sidebar only lists sources that have at least one note.",
+    "On Windows and Linux the header takes the place of the title bar, as on macOS, with window buttons in the app's own style.",
+    "On Windows 11 and Linux, dialogs and other secondary windows have a title bar in the app's paper colour.",
+    "The ⋯ menu scrolls when it is taller than the screen, instead of opening in two columns.",
+    "On Linux, buttons such as OK and Cancel no longer have coloured icons."
   ],
   "page": "https://techstorian.com/close-reader/",
   "minimum_macos": "14.4"
