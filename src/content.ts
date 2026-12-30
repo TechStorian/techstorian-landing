@@ -7,7 +7,7 @@ export const contact = {
 }
 
 export const links = {
-  exorcite: 'https://refcheck.techstorian.com/',
+  exorcite: 'https://exorcite.com/',
   closeReader: '/close-reader/',
   terms: '/terms/',
   privacy: '/privacy/',
