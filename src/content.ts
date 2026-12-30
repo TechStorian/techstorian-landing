@@ -139,7 +139,7 @@ export const founder = {
 
 // Close Reader (subpage at /close-reader/). Drawn from the close-reader repository's README.
 export const closeReader = {
-  version: '0.4.0',
+  version: '0.4.1',
   platform: 'macOS, Windows and Linux',
   // Keep in step with the close-reader repository's packaging/ (what each build runs on).
   requirements:
